@@ -1,0 +1,11 @@
+# Скомпилированные файлы
+shop
+shop.exe
+*.o
+*.obj
+
+# IDE
+.vscode/
+.idea/
+.vs/
+build/

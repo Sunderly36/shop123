@@ -1,0 +1,5 @@
+# Стиль как в Visual Studio: скобки с новой строки, отступ 4 пробела
+BasedOnStyle: Microsoft
+IndentWidth: 4
+UseTab: Never
+ColumnLimit: 100
