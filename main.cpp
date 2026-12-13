@@ -1,17 +1,18 @@
-// Точка входа: главное меню и вход по логину и паролю.
+// main.cpp — точка входа: главное меню и вход по логину и паролю.
+#include "common.h"
+
 #include <clocale>
 #include <iostream>
-
-#include "common.h"
 
 int main()
 {
     setlocale(LC_ALL, "Russian");
+    loadAll();
 
     while (true)
     {
         cout << "\n=== ИНТЕРНЕТ-МАГАЗИН ===\n1. Каталог товаров\n"
-             << "2. Войти (покупка / администратор)\n0. Выход\n";
+             << "2. Поиск товара\n3. Войти (покупка / администратор)\n0. Выход\n";
         int choice = readInt("Выбор: ");
 
         if (choice == 0)
@@ -23,6 +24,10 @@ int main()
             showProducts(); // каталог виден без входа
         }
         else if (choice == 2)
+        {
+            searchMenu(); // поиск доступен без входа
+        }
+        else if (choice == 3)
         {
             string login = readLine("Логин: ");
             string password = readLine("Пароль: ");
@@ -40,5 +45,6 @@ int main()
             }
         }
     }
+    saveAll();
     return 0;
 }

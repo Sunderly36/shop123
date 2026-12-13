@@ -1,0 +1,21 @@
+# Сборка
+build/
+*.o
+*.obj
+*.exe
+shop
+
+# Visual Studio
+.vs/
+x64/
+x86/
+Debug/
+Release/
+*.user
+*.vcxproj.filters
+
+# Данные магазина (создаются при работе программы; card.txt — данные карты)
+products.txt
+orders.txt
+card.txt
+*.tmp
