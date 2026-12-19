@@ -22,6 +22,7 @@ int createOrder(const string &items, double total, const string &delivery, const
     o.delivery = delivery;
     o.status = 0;
     o.payment = payment;
+    o.owner = currentUser != nullptr ? currentUser->login : "";
     orders.push_back(o);
     saveAll();
     return o.id;
@@ -58,19 +59,29 @@ bool setOrderStatus(int orderId, int status)
     return false;
 }
 
-void showOrders()
+void showOrders(const string &owner)
 {
-    if (orders.empty())
-    {
-        cout << "Заказов пока нет.\n";
-        return;
-    }
     cout << fixed << setprecision(2);
+    bool any = false;
     for (const Order &o : orders)
     {
-        cout << "\nЗаказ №" << o.id << "\nТовары: " << o.items << "\nСумма: " << o.total
+        if (!owner.empty() && o.owner != owner)
+        {
+            continue; // покупатель видит только свои заказы
+        }
+        any = true;
+        cout << "\nЗаказ №" << o.id;
+        if (owner.empty())
+        {
+            cout << " (покупатель: " << (o.owner.empty() ? "—" : o.owner) << ")";
+        }
+        cout << "\nТовары: " << o.items << "\nСумма: " << o.total
              << "\nПолучение: " << o.delivery << "\nОплата: " << o.payment
              << "\nСтатус: " << statuses[static_cast<size_t>(o.status)] << "\n";
+    }
+    if (!any)
+    {
+        cout << (owner.empty() ? "Заказов пока нет.\n" : "У вас пока нет заказов.\n");
     }
     cout << defaultfloat;
 }

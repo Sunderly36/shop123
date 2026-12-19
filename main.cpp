@@ -12,7 +12,7 @@ int main()
     while (true)
     {
         cout << "\n=== ИНТЕРНЕТ-МАГАЗИН ===\n1. Каталог товаров\n"
-             << "2. Поиск товара\n3. Войти (покупка / администратор)\n0. Выход\n";
+             << "2. Поиск товара\n3. Войти (покупка / администратор)\n4. Регистрация\n0. Выход\n";
         int choice = readInt("Выбор: ");
 
         if (choice == 0)
@@ -35,13 +35,22 @@ int main()
             {
                 adminMenu();
             }
-            else if (login == "user" && password == "user123")
+            else if (loginUser(login, password))
             {
                 userMenu();
+                currentUser = nullptr; // выход из учётной записи
             }
             else
             {
                 cout << "Неверный логин или пароль.\n";
+            }
+        }
+        else if (choice == 4)
+        {
+            if (registerUser())
+            {
+                userMenu();
+                currentUser = nullptr;
             }
         }
     }

@@ -14,8 +14,9 @@ Release/
 *.user
 *.vcxproj.filters
 
-# Данные магазина (создаются при работе программы; card.txt — данные карты)
+# Данные магазина (создаются при работе программы; users.txt — пользователи и их карты)
 products.txt
 orders.txt
 card.txt
+users.txt
 *.tmp

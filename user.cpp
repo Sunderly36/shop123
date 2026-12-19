@@ -8,8 +8,6 @@
 #include <iostream>
 #include <map>
 
-Card linkedCard;
-
 // Пункты самовывоза
 static const vector<string> shops = {
     "Магазин №1, ул. Ленина, 10",
@@ -295,12 +293,12 @@ static bool addCardForm()
         cout << "CVV — это 3 цифры.\n";
     }
 
-    linkedCard.has = true;
-    linkedCard.holder = holder;
-    linkedCard.last4 = number.substr(number.size() - 4);
-    linkedCard.expiry = expiry;
+    currentUser->card.has = true;
+    currentUser->card.holder = holder;
+    currentUser->card.last4 = number.substr(number.size() - 4);
+    currentUser->card.expiry = expiry;
     saveAll();
-    cout << "Карта **** " << linkedCard.last4 << " привязана.\n";
+    cout << "Карта **** " << currentUser->card.last4 << " привязана.\n";
     return true;
 }
 
@@ -326,10 +324,10 @@ static string choosePayment()
             continue;
         }
 
-        if (!linkedCard.has)
+        if (!currentUser->card.has)
         {
             cout << "\nУ вас нет привязанной банковской карты.\n";
-            while (!linkedCard.has)
+            while (!currentUser->card.has)
             {
                 cout << "1. Добавить карту\n0. Назад к выбору способа оплаты\n";
                 int c = readInt("Выбор: ");
@@ -342,7 +340,7 @@ static string choosePayment()
                     addCardForm();
                 }
             }
-            if (!linkedCard.has)
+            if (!currentUser->card.has)
             {
                 continue;
             }
@@ -351,14 +349,14 @@ static string choosePayment()
         while (true)
         {
             cout
-                << "\nКарта **** " << linkedCard.last4 << " (" << linkedCard.holder << ", до "
-                << linkedCard.expiry << ")\n"
+                << "\nКарта **** " << currentUser->card.last4 << " (" << currentUser->card.holder << ", до "
+                << currentUser->card.expiry << ")\n"
                 << "1. Оплатить этой картой\n2. Заменить карту\n0. Назад к выбору способа оплаты\n";
             int c = readInt("Выбор: ");
             if (c == 1)
             {
                 // Оплата условная: реального обращения к банку нет.
-                return "картой **** " + linkedCard.last4 + " (оплачено)";
+                return "картой **** " + currentUser->card.last4 + " (оплачено)";
             }
             if (c == 2)
             {
@@ -419,7 +417,7 @@ void userMenu()
     Cart cart;
     while (true)
     {
-        cout << "\n--- Покупатель ---\n"
+        cout << "\n--- Покупатель: " << currentUser->login << " ---\n"
              << "1. Каталог\n2. Добавить в корзину\n3. Корзина\n"
              << "4. Убрать товар из корзины\n5. Оформить заказ\n"
              << "6. Мои заказы и статус\n7. Поиск товара\n0. Выход\n";
@@ -459,7 +457,7 @@ void userMenu()
         }
         else if (choice == 6)
         {
-            showOrders();
+            showOrders(currentUser->login);
         }
         else if (choice == 7)
         {

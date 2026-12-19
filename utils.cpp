@@ -229,7 +229,8 @@ bool readOptionalInt(const string &prompt, int &value)
 // ==================================================
 static const char *PRODUCTS_FILE = "products.txt";
 static const char *ORDERS_FILE = "orders.txt";
-static const char *CARD_FILE = "card.txt";
+static const char *USERS_FILE = "users.txt";
+static const char *CARD_FILE = "card.txt"; // старый формат: одна карта на всех
 
 // Пишем во временный файл и затем заменяем основной,
 // чтобы при сбое не потерять старые данные.
@@ -271,37 +272,79 @@ void saveAll()
     for (const Order &x : orders)
     {
         o << x.id << '\t' << x.total << '\t' << x.status << '\t' << clean(x.delivery) << '\t'
-          << clean(x.items) << '\t' << clean(x.payment) << "\n";
+          << clean(x.items) << '\t' << clean(x.payment) << '\t' << clean(x.owner) << "\n";
     }
 
+    // login, хеш пароля, владелец карты, последние 4 цифры, срок (поля карты пустые, если её нет)
     string c;
-    if (linkedCard.has)
+    for (const User &u : users)
     {
-        c = clean(linkedCard.holder) + '\t' + linkedCard.last4 + '\t' + linkedCard.expiry + "\n";
+        c += u.login + '\t' + u.passHash + '\t';
+        if (u.card.has)
+        {
+            c += clean(u.card.holder) + '\t' + u.card.last4 + '\t' + u.card.expiry;
+        }
+        else
+        {
+            c += "\t\t";
+        }
+        c += "\n";
     }
 
     if (!writeFileAtomically(PRODUCTS_FILE, p.str()) ||
-        !writeFileAtomically(ORDERS_FILE, o.str()) || !writeFileAtomically(CARD_FILE, c))
+        !writeFileAtomically(ORDERS_FILE, o.str()) || !writeFileAtomically(USERS_FILE, c))
     {
         cout << "Внимание: не удалось сохранить данные на диск!\n";
     }
 }
 
-static void loadCard()
+static void loadUsers()
 {
-    linkedCard = Card();
-    ifstream cf(CARD_FILE);
+    users.clear();
+    ifstream uf(USERS_FILE);
+    if (!uf)
+    {
+        // Первый запуск (или старая версия): создаём учебного покупателя user/user123,
+        // а карту из старого card.txt, если она была, переносим ему.
+        User u = {"user", hashPassword("user", "user123"), Card()};
+        ifstream cf(CARD_FILE);
+        string line;
+        if (cf && getline(cf, line))
+        {
+            vector<string> f = split(trim(line), '\t');
+            if (f.size() == 3 && f[1].size() == 4)
+            {
+                u.card = {true, f[0], f[1], f[2]};
+            }
+        }
+        users.push_back(u);
+        return;
+    }
+
     string line;
-    if (cf && getline(cf, line))
+    while (getline(uf, line))
     {
         if (!line.empty() && line.back() == '\r')
         {
             line.pop_back();
         }
-        vector<string> f = split(line, '\t');
-        if (f.size() == 3 && f[1].size() == 4)
+        if (line.empty())
         {
-            linkedCard = {true, f[0], f[1], f[2]};
+            continue;
+        }
+        vector<string> f = split(line, '\t');
+        if (f.size() == 5 && !f[0].empty() && !f[1].empty() && findUser(f[0]) == nullptr)
+        {
+            User u = {f[0], f[1], Card()};
+            if (f[3].size() == 4)
+            {
+                u.card = {true, f[2], f[3], f[4]};
+            }
+            users.push_back(u);
+        }
+        else
+        {
+            cout << "Пропущена повреждённая строка в " << USERS_FILE << "\n";
         }
     }
 }
@@ -320,7 +363,7 @@ void loadAll()
 {
     products.clear();
     orders.clear();
-    loadCard();
+    loadUsers();
 
     ifstream pf(PRODUCTS_FILE);
     if (!pf)
@@ -377,13 +420,14 @@ void loadAll()
         }
         vector<string> f = split(line, '\t');
         Order o;
-        if ((f.size() == 5 || f.size() == 6) && parseInt(f[0], o.id) &&
+        if ((f.size() >= 5 && f.size() <= 7) && parseInt(f[0], o.id) &&
             parseDouble(f[1], o.total) && parseInt(f[2], o.status) && o.status >= 0 &&
             o.status < (int)statuses.size())
         {
             o.delivery = f[3];
             o.items = f[4];
-            o.payment = f.size() == 6 ? f[5] : "при получении"; // старый формат файла
+            o.payment = f.size() >= 6 ? f[5] : "при получении"; // старый формат файла
+            o.owner = f.size() == 7 ? f[6] : "user";            // старые заказы — учебному user
             orders.push_back(o);
         }
         else

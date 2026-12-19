@@ -26,6 +26,7 @@ struct Order
     string delivery; // самовывоз или адрес доставки
     int status = 0;  // индекс в statuses
     string payment;  // способ оплаты
+    string owner;    // логин покупателя, оформившего заказ
 };
 
 // Привязанная банковская карта. Полный номер и CVV НЕ хранятся:
@@ -38,6 +39,14 @@ struct Card
     string expiry; // ММ/ГГ
 };
 
+// Зарегистрированный покупатель. Пароль хранится только в виде хеша.
+struct User
+{
+    string login;
+    string passHash;
+    Card card; // у каждого покупателя своя привязанная карта
+};
+
 // ==================================================
 // Глобальные данные (определены в указанных модулях)
 // ==================================================
@@ -45,7 +54,8 @@ extern vector<Product> products;      // catalog.cpp
 extern int nextId;                    // catalog.cpp
 extern vector<Order> orders;          // orders.cpp
 extern const vector<string> statuses; // orders.cpp
-extern Card linkedCard;               // user.cpp
+extern vector<User> users;            // auth.cpp
+extern User *currentUser;             // auth.cpp — вошедший покупатель
 
 // ==================================================
 // utils.cpp — строки, ввод данных, сохранение и загрузка
@@ -63,8 +73,16 @@ double readDouble(const string &prompt, double minValue = -1e300);
 bool readOptionalDouble(const string &prompt, double &value);
 bool readOptionalInt(const string &prompt, int &value);
 
-void saveAll(); // products.txt, orders.txt, card.txt
+void saveAll(); // products.txt, orders.txt, users.txt
 void loadAll();
+
+// ==================================================
+// auth.cpp — регистрация и вход покупателей
+// ==================================================
+string hashPassword(const string &login, const string &password);
+User *findUser(const string &login);
+bool registerUser(); // true — зарегистрирован и сразу вошёл (currentUser)
+bool loginUser(const string &login, const string &password);
 
 // ==================================================
 // catalog.cpp — каталог и поиск
@@ -82,7 +100,7 @@ int createOrder(const string &items, double total, const string &delivery, const
 int orderCount();
 void showStatuses();
 bool setOrderStatus(int orderId, int status);
-void showOrders();
+void showOrders(const string &owner = ""); // owner пустой — все заказы (админ)
 
 // ==================================================
 // admin.cpp / user.cpp — меню ролей
