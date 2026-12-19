@@ -80,7 +80,6 @@ bool removeProduct(int id);
 // ==================================================
 int createOrder(const string &items, double total, const string &delivery, const string &payment);
 int orderCount();
-int statusCount();
 void showStatuses();
 bool setOrderStatus(int orderId, int status);
 void showOrders();

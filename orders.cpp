@@ -32,11 +32,6 @@ int orderCount()
     return static_cast<int>(orders.size());
 }
 
-int statusCount()
-{
-    return static_cast<int>(statuses.size());
-}
-
 void showStatuses()
 {
     for (size_t i = 0; i < statuses.size(); i++)
@@ -47,7 +42,7 @@ void showStatuses()
 
 bool setOrderStatus(int orderId, int status)
 {
-    if (status < 1 || status > statusCount())
+    if (status < 1 || status > static_cast<int>(statuses.size()))
     {
         return false;
     }
