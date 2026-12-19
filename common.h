@@ -1,4 +1,4 @@
-// common.h — общие типы, глобальные данные и объявления функций всех модулей.
+// common.h — shared types, global data and function declarations for all modules.
 #pragma once
 
 #include <climits>
@@ -8,7 +8,7 @@
 using namespace std;
 
 // ==================================================
-// Типы данных
+// Data types
 // ==================================================
 struct Product
 {
@@ -21,44 +21,44 @@ struct Product
 struct Order
 {
     int id = 0;
-    string items; // например: "Наушники x2, Мышь x1"
+    string items; // e.g. "Headphones x2, Mouse x1"
     double total = 0;
-    string delivery; // самовывоз или адрес доставки
-    int status = 0;  // индекс в statuses
-    string payment;  // способ оплаты
-    string owner;    // логин покупателя, оформившего заказ
+    string delivery; // pickup or delivery address
+    int status = 0;  // index into statuses
+    string payment;  // payment method
+    string owner;    // login of the customer who placed the order
 };
 
-// Привязанная банковская карта. Полный номер и CVV НЕ хранятся:
-// только имя владельца, последние 4 цифры и срок действия.
+// Linked bank card. The full number and CVV are NOT stored:
+// only the holder name, last 4 digits and expiry date.
 struct Card
 {
     bool has = false;
     string holder;
     string last4;
-    string expiry; // ММ/ГГ
+    string expiry; // MM/YY
 };
 
-// Зарегистрированный покупатель. Пароль хранится только в виде хеша.
+// Registered customer. The password is stored only as a hash.
 struct User
 {
     string login;
     string passHash;
-    Card card; // у каждого покупателя своя привязанная карта
+    Card card; // each customer has their own linked card
 };
 
 // ==================================================
-// Глобальные данные (определены в указанных модулях)
+// Global data (defined in the listed modules)
 // ==================================================
 extern vector<Product> products;      // catalog.cpp
 extern int nextId;                    // catalog.cpp
 extern vector<Order> orders;          // orders.cpp
 extern const vector<string> statuses; // orders.cpp
 extern vector<User> users;            // auth.cpp
-extern User *currentUser;             // auth.cpp — вошедший покупатель
+extern User *currentUser;             // auth.cpp — the logged-in customer
 
 // ==================================================
-// utils.cpp — строки, ввод данных, сохранение и загрузка
+// utils.cpp — strings, input, saving and loading
 // ==================================================
 string trim(const string &s);
 string clean(string s);
@@ -77,15 +77,15 @@ void saveAll(); // products.txt, orders.txt, users.txt
 void loadAll();
 
 // ==================================================
-// auth.cpp — регистрация и вход покупателей
+// auth.cpp — customer registration and login
 // ==================================================
 string hashPassword(const string &login, const string &password);
 User *findUser(const string &login);
-bool registerUser(); // true — зарегистрирован и сразу вошёл (currentUser)
+bool registerUser(); // true — registered and logged in right away (currentUser)
 bool loginUser(const string &login, const string &password);
 
 // ==================================================
-// catalog.cpp — каталог и поиск
+// catalog.cpp — catalog and search
 // ==================================================
 Product *findProduct(int id);
 void showProducts();
@@ -94,16 +94,16 @@ void addProduct(const string &name, double price, int stock);
 bool removeProduct(int id);
 
 // ==================================================
-// orders.cpp — заказы и статусы
+// orders.cpp — orders and statuses
 // ==================================================
 int createOrder(const string &items, double total, const string &delivery, const string &payment);
 int orderCount();
 void showStatuses();
 bool setOrderStatus(int orderId, int status);
-void showOrders(const string &owner = ""); // owner пустой — все заказы (админ)
+void showOrders(const string &owner = ""); // empty owner — all orders (admin)
 
 // ==================================================
-// admin.cpp / user.cpp — меню ролей
+// admin.cpp / user.cpp — role menus
 // ==================================================
 void adminMenu();
 void userMenu();

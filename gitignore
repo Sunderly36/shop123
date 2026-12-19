@@ -1,4 +1,4 @@
-# Сборка
+# Build
 build/
 *.o
 *.obj
@@ -14,7 +14,7 @@ Release/
 *.user
 *.vcxproj.filters
 
-# Данные магазина (создаются при работе программы; users.txt — пользователи и их карты)
+# Shop data (created while the program runs; users.txt holds users and their cards)
 products.txt
 orders.txt
 card.txt

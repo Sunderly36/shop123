@@ -1,4 +1,4 @@
-// catalog.cpp — каталог товаров: хранение, вывод, добавление, удаление и поиск.
+// catalog.cpp — product catalog: storage, listing, adding, removing and searching.
 #include "common.h"
 
 #include <iomanip>
@@ -23,10 +23,10 @@ static void printProductList(const vector<const Product *> &list)
 {
     if (list.empty())
     {
-        cout << "Ничего не найдено.\n";
+        cout << "Nothing found.\n";
         return;
     }
-    cout << "\nID | Название | Цена | На складе\n";
+    cout << "\nID | Name | Price | In stock\n";
     cout << fixed << setprecision(2);
     for (const Product *p : list)
     {
@@ -44,7 +44,7 @@ void showProducts()
     }
     if (all.empty())
     {
-        cout << "Каталог пуст.\n";
+        cout << "The catalog is empty.\n";
         return;
     }
     printProductList(all);
@@ -76,14 +76,14 @@ bool removeProduct(int id)
 }
 
 // ==================================================
-// Поиск товаров
+// Product search
 // ==================================================
-// Критерии поиска; незаданные критерии не учитываются.
+// Search criteria; criteria that are not set are ignored.
 struct SearchFilter
 {
     bool hasId = false;
     int id = 0;
-    string name; // пусто = не задано
+    string name; // empty = not set
     bool hasMin = false;
     double minPrice = 0;
     bool hasMax = false;
@@ -117,7 +117,7 @@ static vector<const Product *> searchProducts(const SearchFilter &flt)
     return result;
 }
 
-// Если «от» больше «до», меняем их местами.
+// If "from" is greater than "to", swap them.
 static void normalizeRange(SearchFilter &flt)
 {
     if (flt.hasMin && flt.hasMax && flt.minPrice > flt.maxPrice)
@@ -130,10 +130,10 @@ void searchMenu()
 {
     while (true)
     {
-        cout << "\n--- Поиск товара ---\n"
-             << "1. По ID\n2. По названию\n3. По цене (от и до)\n"
-             << "4. Комбинированный поиск\n0. Назад\n";
-        int choice = readInt("Выбор: ");
+        cout << "\n--- Product search ---\n"
+             << "1. By ID\n2. By name\n3. By price (from and to)\n"
+             << "4. Combined search\n0. Back\n";
+        int choice = readInt("Choice: ");
         SearchFilter flt;
 
         if (choice == 0)
@@ -143,33 +143,33 @@ void searchMenu()
         else if (choice == 1)
         {
             flt.hasId = true;
-            flt.id = readInt("ID товара: ");
+            flt.id = readInt("Product ID: ");
         }
         else if (choice == 2)
         {
             while (trim(flt.name).empty())
             {
-                flt.name = trim(readLine("Часть названия: "));
+                flt.name = trim(readLine("Part of the name: "));
             }
         }
         else if (choice == 3)
         {
-            flt.hasMin = readOptionalDouble("Цена от (пусто — без ограничения): ", flt.minPrice);
-            flt.hasMax = readOptionalDouble("Цена до (пусто — без ограничения): ", flt.maxPrice);
+            flt.hasMin = readOptionalDouble("Price from (empty — no limit): ", flt.minPrice);
+            flt.hasMax = readOptionalDouble("Price to (empty — no limit): ", flt.maxPrice);
             normalizeRange(flt);
         }
         else if (choice == 4)
         {
-            cout << "Оставьте поле пустым, чтобы не использовать критерий.\n";
+            cout << "Leave a field empty to skip that criterion.\n";
             flt.hasId = readOptionalInt("ID: ", flt.id);
-            flt.name = trim(readLine("Часть названия: "));
-            flt.hasMin = readOptionalDouble("Цена от: ", flt.minPrice);
-            flt.hasMax = readOptionalDouble("Цена до: ", flt.maxPrice);
+            flt.name = trim(readLine("Part of the name: "));
+            flt.hasMin = readOptionalDouble("Price from: ", flt.minPrice);
+            flt.hasMax = readOptionalDouble("Price to: ", flt.maxPrice);
             normalizeRange(flt);
         }
         else
         {
-            cout << "Нет такого пункта.\n";
+            cout << "No such option.\n";
             continue;
         }
         printProductList(searchProducts(flt));

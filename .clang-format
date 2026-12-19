@@ -1,4 +1,4 @@
-# Стиль как в Visual Studio: скобки с новой строки, отступ 4 пробела
+# Visual Studio-like style: braces on a new line, 4-space indent
 BasedOnStyle: Microsoft
 IndentWidth: 4
 UseTab: Never

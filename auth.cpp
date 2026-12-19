@@ -1,4 +1,4 @@
-// auth.cpp — регистрация и вход покупателей. Данные пользователей хранятся в users.txt.
+// auth.cpp — customer registration and login. User data is stored in users.txt.
 #include "common.h"
 
 #include <cstdint>
@@ -7,10 +7,10 @@
 #include <sstream>
 
 vector<User> users;
-User *currentUser = nullptr; // указывает внутрь users, пока покупатель в системе
+User *currentUser = nullptr; // points into users while a customer is logged in
 
-// Учебный хеш пароля (FNV-1a, 64 бита) с «солью» в виде логина.
-// Пароль в открытом виде в файл не попадает. Для настоящего сервиса нужен bcrypt/argon2.
+// Educational password hash (FNV-1a, 64-bit) salted with the login.
+// The plain password never goes to the file. A real service needs bcrypt/argon2.
 string hashPassword(const string &login, const string &password)
 {
     uint64_t h = 1469598103934665603ULL;
@@ -51,24 +51,24 @@ static bool loginChars(const string &s)
 
 bool registerUser()
 {
-    cout << "\n--- Регистрация покупателя ---\n(пустой логин — отмена)\n";
+    cout << "\n--- Customer registration ---\n(empty login — cancel)\n";
 
     string login;
     while (true)
     {
-        login = trim(readLine("Логин (3-20 символов: латиница, цифры, _): "));
+        login = trim(readLine("Login (3-20 characters: Latin letters, digits, _): "));
         if (login.empty())
         {
-            cout << "Регистрация отменена.\n";
+            cout << "Registration cancelled.\n";
             return false;
         }
         if (login.size() < 3 || login.size() > 20 || !loginChars(login))
         {
-            cout << "Логин: от 3 до 20 символов, только латиница, цифры и _.\n";
+            cout << "Login: 3 to 20 characters, only Latin letters, digits and _.\n";
         }
         else if (lowerUtf8(login) == "admin" || findUser(login) != nullptr)
         {
-            cout << "Такой логин уже занят.\n";
+            cout << "This login is already taken.\n";
         }
         else
         {
@@ -79,15 +79,15 @@ bool registerUser()
     string password;
     while (true)
     {
-        password = readLine("Пароль (не короче 4 символов): ");
+        password = readLine("Password (at least 4 characters): ");
         if (password.size() < 4 || password.find('\t') != string::npos)
         {
-            cout << "Пароль слишком короткий (минимум 4 символа, без табуляции).\n";
+            cout << "Password is too short (at least 4 characters, no tabs).\n";
             continue;
         }
-        if (readLine("Повторите пароль: ") != password)
+        if (readLine("Repeat the password: ") != password)
         {
-            cout << "Пароли не совпадают.\n";
+            cout << "Passwords do not match.\n";
             continue;
         }
         break;
@@ -96,7 +96,7 @@ bool registerUser()
     users.push_back({login, hashPassword(login, password), Card()});
     currentUser = &users.back();
     saveAll();
-    cout << "Регистрация прошла успешно. Добро пожаловать, " << login << "!\n";
+    cout << "Registration successful. Welcome, " << login << "!\n";
     return true;
 }
 

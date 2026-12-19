@@ -1,4 +1,4 @@
-// orders.cpp — заказы и их статусы.
+// orders.cpp — orders and their statuses.
 #include "common.h"
 
 #include <iomanip>
@@ -7,10 +7,10 @@
 vector<Order> orders;
 
 const vector<string> statuses = {
-    "Принят",
-    "Собирается",
-    "Готов к выдаче / передан в доставку",
-    "Выполнен",
+    "Accepted",
+    "Being prepared",
+    "Ready for pickup / handed to delivery",
+    "Completed",
 };
 
 int createOrder(const string &items, double total, const string &delivery, const string &payment)
@@ -67,21 +67,21 @@ void showOrders(const string &owner)
     {
         if (!owner.empty() && o.owner != owner)
         {
-            continue; // покупатель видит только свои заказы
+            continue; // a customer sees only their own orders
         }
         any = true;
-        cout << "\nЗаказ №" << o.id;
+        cout << "\nOrder #" << o.id;
         if (owner.empty())
         {
-            cout << " (покупатель: " << (o.owner.empty() ? "—" : o.owner) << ")";
+            cout << " (customer: " << (o.owner.empty() ? "—" : o.owner) << ")";
         }
-        cout << "\nТовары: " << o.items << "\nСумма: " << o.total
-             << "\nПолучение: " << o.delivery << "\nОплата: " << o.payment
-             << "\nСтатус: " << statuses[static_cast<size_t>(o.status)] << "\n";
+        cout << "\nItems: " << o.items << "\nTotal: " << o.total << "\nReceiving: " << o.delivery
+             << "\nPayment: " << o.payment
+             << "\nStatus: " << statuses[static_cast<size_t>(o.status)] << "\n";
     }
     if (!any)
     {
-        cout << (owner.empty() ? "Заказов пока нет.\n" : "У вас пока нет заказов.\n");
+        cout << (owner.empty() ? "There are no orders yet.\n" : "You have no orders yet.\n");
     }
     cout << defaultfloat;
 }

@@ -1,19 +1,17 @@
-// main.cpp — точка входа: главное меню и вход по логину и паролю.
+// main.cpp — entry point: main menu and login by username and password.
 #include "common.h"
 
-#include <clocale>
 #include <iostream>
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
     loadAll();
 
     while (true)
     {
-        cout << "\n=== ИНТЕРНЕТ-МАГАЗИН ===\n1. Каталог товаров\n"
-             << "2. Поиск товара\n3. Войти (покупка / администратор)\n4. Регистрация\n0. Выход\n";
-        int choice = readInt("Выбор: ");
+        cout << "\n=== ONLINE SHOP ===\n1. Product catalog\n"
+             << "2. Search products\n3. Log in (customer / administrator)\n4. Register\n0. Exit\n";
+        int choice = readInt("Choice: ");
 
         if (choice == 0)
         {
@@ -21,16 +19,16 @@ int main()
         }
         else if (choice == 1)
         {
-            showProducts(); // каталог виден без входа
+            showProducts(); // the catalog is visible without logging in
         }
         else if (choice == 2)
         {
-            searchMenu(); // поиск доступен без входа
+            searchMenu(); // search is available without logging in
         }
         else if (choice == 3)
         {
-            string login = readLine("Логин: ");
-            string password = readLine("Пароль: ");
+            string login = readLine("Login: ");
+            string password = readLine("Password: ");
             if (login == "admin" && password == "admin123")
             {
                 adminMenu();
@@ -38,11 +36,11 @@ int main()
             else if (loginUser(login, password))
             {
                 userMenu();
-                currentUser = nullptr; // выход из учётной записи
+                currentUser = nullptr; // log out of the account
             }
             else
             {
-                cout << "Неверный логин или пароль.\n";
+                cout << "Invalid login or password.\n";
             }
         }
         else if (choice == 4)

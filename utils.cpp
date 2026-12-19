@@ -1,5 +1,5 @@
-// utils.cpp — вспомогательные функции: строки, ввод с проверкой,
-// сохранение и загрузка данных.
+// utils.cpp — helper functions: strings, validated input,
+// saving and loading data.
 #include "common.h"
 
 #include <algorithm>
@@ -11,7 +11,7 @@
 #include <sstream>
 
 // ==================================================
-// Строки и числа
+// Strings and numbers
 // ==================================================
 string trim(const string &s)
 {
@@ -24,7 +24,7 @@ string trim(const string &s)
     return s.substr(b, e - b + 1);
 }
 
-// Убирает символы, которые ломают формат файла.
+// Removes characters that break the file format.
 string clean(string s)
 {
     for (char &c : s)
@@ -37,8 +37,8 @@ string clean(string s)
     return trim(s);
 }
 
-// Приведение к нижнему регистру для ASCII и русских букв в UTF-8,
-// чтобы поиск не зависел от регистра ("ноут" найдёт "Ноутбук").
+// Lower-casing for ASCII and Russian letters in UTF-8,
+// so that search is case-insensitive (works for Latin and Cyrillic names).
 string lowerUtf8(const string &s)
 {
     string r;
@@ -62,7 +62,7 @@ string lowerUtf8(const string &s)
                 r += (char)0xD1;
                 r += (char)(d - 0x20);
             }
-            else if (d == 0x81) // Ё -> ё
+            else if (d == 0x81) // Yo -> yo (Cyrillic)
             {
                 r += (char)0xD1;
                 r += (char)0x91;
@@ -82,7 +82,7 @@ string lowerUtf8(const string &s)
     return r;
 }
 
-// Строгий разбор: "12abc" не считается числом.
+// Strict parsing: "12abc" is not a number.
 bool parseInt(const string &text, int &value)
 {
     string s = trim(text);
@@ -102,7 +102,7 @@ bool parseInt(const string &text, int &value)
     }
 }
 
-// Не зависит от локали; запятая и точка допустимы как разделитель.
+// Locale-independent; both comma and dot are accepted as the separator.
 bool parseDouble(const string &text, double &value)
 {
     string s = trim(text);
@@ -143,7 +143,7 @@ vector<string> split(const string &line, char sep)
 }
 
 // ==================================================
-// Ввод данных с проверкой
+// Validated input
 // ==================================================
 string readLine(const string &prompt)
 {
@@ -167,11 +167,11 @@ int readInt(const string &prompt, int minValue)
         }
         if (minValue == INT_MIN)
         {
-            cout << "Введите целое число.\n";
+            cout << "Enter an integer.\n";
         }
         else
         {
-            cout << "Введите целое число не меньше " << minValue << ".\n";
+            cout << "Enter an integer not less than " << minValue << ".\n";
         }
     }
 }
@@ -185,11 +185,11 @@ double readDouble(const string &prompt, double minValue)
         {
             return v;
         }
-        cout << "Введите число" << (minValue > -1e300 ? " (не отрицательное)" : "") << ".\n";
+        cout << "Enter a number" << (minValue > -1e300 ? " (non-negative)" : "") << ".\n";
     }
 }
 
-// Необязательное число: пустая строка = «не задано».
+// Optional number: an empty line means "not set".
 bool readOptionalDouble(const string &prompt, double &value)
 {
     while (true)
@@ -203,7 +203,7 @@ bool readOptionalDouble(const string &prompt, double &value)
         {
             return true;
         }
-        cout << "Введите неотрицательное число или оставьте поле пустым.\n";
+        cout << "Enter a non-negative number or leave the field empty.\n";
     }
 }
 
@@ -220,20 +220,20 @@ bool readOptionalInt(const string &prompt, int &value)
         {
             return true;
         }
-        cout << "Введите целое число или оставьте поле пустым.\n";
+        cout << "Enter an integer or leave the field empty.\n";
     }
 }
 
 // ==================================================
-// Сохранение и загрузка
+// Saving and loading
 // ==================================================
 static const char *PRODUCTS_FILE = "products.txt";
 static const char *ORDERS_FILE = "orders.txt";
 static const char *USERS_FILE = "users.txt";
-static const char *CARD_FILE = "card.txt"; // старый формат: одна карта на всех
+static const char *CARD_FILE = "card.txt"; // old format: one card for everyone
 
-// Пишем во временный файл и затем заменяем основной,
-// чтобы при сбое не потерять старые данные.
+// Write to a temporary file and then replace the main one,
+// so that old data is not lost on failure.
 static bool writeFileAtomically(const string &path, const string &content)
 {
     string tmp = path + ".tmp";
@@ -275,7 +275,8 @@ void saveAll()
           << clean(x.items) << '\t' << clean(x.payment) << '\t' << clean(x.owner) << "\n";
     }
 
-    // login, хеш пароля, владелец карты, последние 4 цифры, срок (поля карты пустые, если её нет)
+    // login, password hash, card holder, last 4 digits, expiry (card fields are empty if there is
+    // no card)
     string c;
     for (const User &u : users)
     {
@@ -294,7 +295,7 @@ void saveAll()
     if (!writeFileAtomically(PRODUCTS_FILE, p.str()) ||
         !writeFileAtomically(ORDERS_FILE, o.str()) || !writeFileAtomically(USERS_FILE, c))
     {
-        cout << "Внимание: не удалось сохранить данные на диск!\n";
+        cout << "Warning: failed to save data to disk!\n";
     }
 }
 
@@ -304,8 +305,8 @@ static void loadUsers()
     ifstream uf(USERS_FILE);
     if (!uf)
     {
-        // Первый запуск (или старая версия): создаём учебного покупателя user/user123,
-        // а карту из старого card.txt, если она была, переносим ему.
+        // First run (or an old version): create the demo customer user/user123,
+        // and move the card from the old card.txt to them, if there was one.
         User u = {"user", hashPassword("user", "user123"), Card()};
         ifstream cf(CARD_FILE);
         string line;
@@ -344,7 +345,7 @@ static void loadUsers()
         }
         else
         {
-            cout << "Пропущена повреждённая строка в " << USERS_FILE << "\n";
+            cout << "Skipped a corrupted line in " << USERS_FILE << "\n";
         }
     }
 }
@@ -352,9 +353,9 @@ static void loadUsers()
 static void loadDefaults()
 {
     products = {
-        {1, "Ноутбук", 55000, 5},
-        {2, "Смартфон", 30000, 10},
-        {3, "Наушники", 3500, 20},
+        {1, "Laptop", 55000, 5},
+        {2, "Smartphone", 30000, 10},
+        {3, "Headphones", 3500, 20},
     };
     nextId = 4;
 }
@@ -368,7 +369,7 @@ void loadAll()
     ifstream pf(PRODUCTS_FILE);
     if (!pf)
     {
-        loadDefaults(); // первый запуск
+        loadDefaults(); // first run
         saveAll();
         return;
     }
@@ -402,7 +403,7 @@ void loadAll()
         }
         else
         {
-            cout << "Пропущена повреждённая строка в " << PRODUCTS_FILE << "\n";
+            cout << "Skipped a corrupted line in " << PRODUCTS_FILE << "\n";
         }
     }
     nextId = max(savedNextId, maxId + 1);
@@ -426,13 +427,13 @@ void loadAll()
         {
             o.delivery = f[3];
             o.items = f[4];
-            o.payment = f.size() >= 6 ? f[5] : "при получении"; // старый формат файла
-            o.owner = f.size() == 7 ? f[6] : "user";            // старые заказы — учебному user
+            o.payment = f.size() >= 6 ? f[5] : "on receipt"; // old file format
+            o.owner = f.size() == 7 ? f[6] : "user";         // old orders belong to the demo user
             orders.push_back(o);
         }
         else
         {
-            cout << "Пропущена повреждённая строка в " << ORDERS_FILE << "\n";
+            cout << "Skipped a corrupted line in " << ORDERS_FILE << "\n";
         }
     }
 }

@@ -1,4 +1,4 @@
-// user.cpp — меню покупателя: корзина, доставка, оплата картой, оформление заказа.
+// user.cpp — customer menu: cart, delivery, card payment, checkout.
 #include "common.h"
 
 #include <algorithm>
@@ -8,44 +8,44 @@
 #include <iostream>
 #include <map>
 
-// Пункты самовывоза
+// Pickup points
 static const vector<string> shops = {
-    "Магазин №1, ул. Ленина, 10",
-    "Магазин №2, пр. Мира, 25",
-    "Магазин №3, ул. Гагарина, 7",
+    "Store #1, 10 Lenin St.",
+    "Store #2, 25 Mira Ave.",
+    "Store #3, 7 Gagarin St.",
 };
 
-using Cart = map<int, int>; // id товара -> количество
+using Cart = map<int, int>; // product id -> quantity
 
 // ==================================================
-// Корзина
+// Cart
 // ==================================================
 static void addToCart(Cart &cart)
 {
     showProducts();
-    Product *p = findProduct(readInt("ID товара: "));
+    Product *p = findProduct(readInt("Product ID: "));
     if (p == nullptr)
     {
-        cout << "Товар не найден.\n";
+        cout << "Product not found.\n";
         return;
     }
-    int count = readInt("Количество: ");
+    int count = readInt("Quantity: ");
     if (count <= 0 || cart[p->id] + count > p->stock)
     {
-        cout << "Неверное количество или нет на складе.\n";
+        cout << "Invalid quantity or not enough in stock.\n";
         if (cart[p->id] == 0)
         {
-            cart.erase(p->id); // operator[] мог создать пустую запись
+            cart.erase(p->id); // operator[] may have created an empty entry
         }
     }
     else
     {
         cart[p->id] += count;
-        cout << "Добавлено в корзину.\n";
+        cout << "Added to the cart.\n";
     }
 }
 
-// Выводит корзину, возвращает сумму; в items кладёт список товаров.
+// Prints the cart and returns the total; puts the list of items into items.
 static double showCart(const Cart &cart, string &items)
 {
     double total = 0;
@@ -56,7 +56,7 @@ static double showCart(const Cart &cart, string &items)
         Product *p = findProduct(id);
         if (p == nullptr)
         {
-            continue; // товар удалён из каталога
+            continue; // the product was removed from the catalog
         }
         cout << "[ID " << id << "] " << p->name << " x" << count << " = " << p->price * count
              << "\n";
@@ -67,52 +67,52 @@ static double showCart(const Cart &cart, string &items)
         }
         items += p->name + " x" + to_string(count);
     }
-    cout << "Итого: " << total << "\n";
+    cout << "Total: " << total << "\n";
     cout << defaultfloat;
     return total;
 }
 
-// Убирает товар из корзины целиком или частично.
+// Removes a product from the cart, fully or partially.
 static void removeFromCart(Cart &cart)
 {
     string items;
     showCart(cart, items);
-    int id = readInt("ID товара для удаления из корзины: ");
+    int id = readInt("ID of the product to remove from the cart: ");
     auto it = cart.find(id);
     if (it == cart.end())
     {
-        cout << "Этого товара нет в корзине.\n";
+        cout << "This product is not in the cart.\n";
         return;
     }
-    int count = readInt("Сколько штук убрать (0 — убрать полностью): ", 0);
+    int count = readInt("How many to remove (0 — remove all): ", 0);
     if (count == 0 || count >= it->second)
     {
         cart.erase(it);
-        cout << "Товар удалён из корзины.\n";
+        cout << "Product removed from the cart.\n";
     }
     else
     {
         it->second -= count;
-        cout << "Количество в корзине уменьшено, осталось: " << it->second << "\n";
+        cout << "Cart quantity reduced, remaining: " << it->second << "\n";
     }
 }
 
 // ==================================================
-// Способ получения
+// Receiving method
 // ==================================================
-// Спрашивает способ получения: самовывоз или доставка.
+// Asks how to receive the order: pickup or delivery.
 static string chooseDelivery()
 {
-    cout << "\nКак получить заказ?\n1. Самовывоз\n2. Доставка\n";
+    cout << "\nHow would you like to receive the order?\n1. Pickup\n2. Delivery\n";
     int way = 0;
     while (way != 1 && way != 2)
     {
-        way = readInt("Выбор: ");
+        way = readInt("Choice: ");
     }
 
     if (way == 1)
     {
-        cout << "\nВыберите магазин:\n";
+        cout << "\nChoose a store:\n";
         for (size_t i = 0; i < shops.size(); i++)
         {
             cout << i + 1 << ". " << shops[i] << "\n";
@@ -120,23 +120,23 @@ static string chooseDelivery()
         int shop = 0;
         while (shop < 1 || shop > (int)shops.size())
         {
-            shop = readInt("Выбор: ");
+            shop = readInt("Choice: ");
         }
-        return "самовывоз: " + shops[static_cast<size_t>(shop - 1)];
+        return "pickup: " + shops[static_cast<size_t>(shop - 1)];
     }
 
     string address;
     while (address.empty())
     {
-        address = clean(readLine("Адрес доставки: "));
+        address = clean(readLine("Delivery address: "));
     }
-    return "доставка по адресу: " + address;
+    return "delivery to: " + address;
 }
 
 // ==================================================
-// Банковская карта и оплата
+// Bank card and payment
 // ==================================================
-// Проверка номера по алгоритму Луна.
+// Card number check using the Luhn algorithm.
 static bool luhnValid(const string &digits)
 {
     int sum = 0;
@@ -158,7 +158,7 @@ static bool luhnValid(const string &digits)
     return sum % 10 == 0;
 }
 
-// Формат ММ/ГГ, срок не истёк.
+// Format MM/YY, not expired.
 static bool expiryValid(const string &s)
 {
     if (s.size() != 5 || s[2] != '/')
@@ -181,7 +181,7 @@ static bool expiryValid(const string &s)
     time_t t = time(nullptr);
     tm lt{};
 #ifdef _WIN32
-    localtime_s(&lt, &t); // безопасная версия для Visual Studio
+    localtime_s(&lt, &t); // safe version for Visual Studio
 #else
     localtime_r(&t, &lt);
 #endif
@@ -196,27 +196,27 @@ static bool allDigits(const string &s)
            all_of(s.begin(), s.end(), [](char c) { return isdigit((unsigned char)c) != 0; });
 }
 
-// Читает поле формы; возвращает false, если введён 0 (выход).
+// Reads a form field; returns false if 0 is entered (exit).
 static bool readCardField(const string &prompt, string &out)
 {
     out = trim(readLine(prompt));
     return out != "0";
 }
 
-// Форма привязки карты. Возвращает true, если карта привязана.
-// На любом шаге ввод «0» отменяет форму.
+// Card linking form. Returns true if the card was linked.
+// Entering "0" at any step cancels the form.
 static bool addCardForm()
 {
-    cout << "\n--- Привязка банковской карты ---\n"
-         << "(на любом шаге введите 0, чтобы выйти)\n";
+    cout << "\n--- Linking a bank card ---\n"
+         << "(enter 0 at any step to exit)\n";
     string line;
 
     string number;
     while (true)
     {
-        if (!readCardField("Номер карты: ", line))
+        if (!readCardField("Card number: ", line))
         {
-            cout << "Привязка карты отменена.\n";
+            cout << "Card linking cancelled.\n";
             return false;
         }
         string digits;
@@ -232,15 +232,15 @@ static bool addCardForm()
             number = digits;
             break;
         }
-        cout << "Неверный номер карты. Введите 13–19 цифр без ошибок.\n";
+        cout << "Invalid card number. Enter 13–19 digits without mistakes.\n";
     }
 
     string holder;
     while (true)
     {
-        if (!readCardField("Имя владельца (латиницей, как на карте): ", line))
+        if (!readCardField("Holder name (Latin letters, as on the card): ", line))
         {
-            cout << "Привязка карты отменена.\n";
+            cout << "Card linking cancelled.\n";
             return false;
         }
         bool ok = !line.empty();
@@ -260,15 +260,15 @@ static bool addCardForm()
             holder = line;
             break;
         }
-        cout << "Используйте только латинские буквы и пробелы.\n";
+        cout << "Use only Latin letters and spaces.\n";
     }
 
     string expiry;
     while (true)
     {
-        if (!readCardField("Срок действия (ММ/ГГ): ", line))
+        if (!readCardField("Expiry date (MM/YY): ", line))
         {
-            cout << "Привязка карты отменена.\n";
+            cout << "Card linking cancelled.\n";
             return false;
         }
         if (expiryValid(line))
@@ -276,21 +276,21 @@ static bool addCardForm()
             expiry = line;
             break;
         }
-        cout << "Неверный срок или карта просрочена. Формат: ММ/ГГ, например 08/29.\n";
+        cout << "Invalid date or the card has expired. Format: MM/YY, e.g. 08/29.\n";
     }
 
     while (true)
     {
-        if (!readCardField("CVV/CVC (3 цифры, не сохраняется): ", line))
+        if (!readCardField("CVV/CVC (3 digits, not stored): ", line))
         {
-            cout << "Привязка карты отменена.\n";
+            cout << "Card linking cancelled.\n";
             return false;
         }
         if (allDigits(line) && line.size() == 3)
         {
-            break; // CVV проверили и сразу забываем
+            break; // CVV is checked and immediately forgotten
         }
-        cout << "CVV — это 3 цифры.\n";
+        cout << "CVV is 3 digits.\n";
     }
 
     currentUser->card.has = true;
@@ -298,39 +298,38 @@ static bool addCardForm()
     currentUser->card.last4 = number.substr(number.size() - 4);
     currentUser->card.expiry = expiry;
     saveAll();
-    cout << "Карта **** " << currentUser->card.last4 << " привязана.\n";
+    cout << "Card **** " << currentUser->card.last4 << " linked.\n";
     return true;
 }
 
-// Спрашивает способ оплаты. Пустая строка — оформление отменено.
+// Asks for the payment method. An empty string means checkout was cancelled.
 static string choosePayment()
 {
     while (true)
     {
-        cout
-            << "\nСпособ оплаты:\n1. При получении\n2. Банковской картой\n0. Отменить оформление\n";
-        int way = readInt("Выбор: ");
+        cout << "\nPayment method:\n1. Pay on receipt\n2. Bank card\n0. Cancel checkout\n";
+        int way = readInt("Choice: ");
         if (way == 0)
         {
             return "";
         }
         if (way == 1)
         {
-            return "при получении";
+            return "on receipt";
         }
         if (way != 2)
         {
-            cout << "Нет такого пункта.\n";
+            cout << "No such option.\n";
             continue;
         }
 
         if (!currentUser->card.has)
         {
-            cout << "\nУ вас нет привязанной банковской карты.\n";
+            cout << "\nYou have no linked bank card.\n";
             while (!currentUser->card.has)
             {
-                cout << "1. Добавить карту\n0. Назад к выбору способа оплаты\n";
-                int c = readInt("Выбор: ");
+                cout << "1. Add a card\n0. Back to payment method selection\n";
+                int c = readInt("Choice: ");
                 if (c == 0)
                 {
                     break;
@@ -348,15 +347,15 @@ static string choosePayment()
 
         while (true)
         {
-            cout
-                << "\nКарта **** " << currentUser->card.last4 << " (" << currentUser->card.holder << ", до "
-                << currentUser->card.expiry << ")\n"
-                << "1. Оплатить этой картой\n2. Заменить карту\n0. Назад к выбору способа оплаты\n";
-            int c = readInt("Выбор: ");
+            cout << "\nCard **** " << currentUser->card.last4 << " (" << currentUser->card.holder
+                 << ", exp. " << currentUser->card.expiry << ")\n"
+                 << "1. Pay with this card\n2. Replace the card\n0. Back to payment method "
+                    "selection\n";
+            int c = readInt("Choice: ");
             if (c == 1)
             {
-                // Оплата условная: реального обращения к банку нет.
-                return "картой **** " + currentUser->card.last4 + " (оплачено)";
+                // Payment is simulated: there is no real call to a bank.
+                return "card **** " + currentUser->card.last4 + " (paid)";
             }
             if (c == 2)
             {
@@ -371,17 +370,18 @@ static string choosePayment()
 }
 
 // ==================================================
-// Оформление заказа
+// Checkout
 // ==================================================
 static void checkout(Cart &cart)
 {
-    // Повторная проверка склада: данные могли измениться.
+    // Re-check the stock: the data may have changed.
     for (const auto &[id, count] : cart)
     {
         Product *p = findProduct(id);
         if (p == nullptr || p->stock < count)
         {
-            cout << "Некоторых товаров уже нет в нужном количестве. Проверьте корзину.\n";
+            cout << "Some products are no longer available in the required quantity. Check your "
+                    "cart.\n";
             return;
         }
     }
@@ -392,36 +392,37 @@ static void checkout(Cart &cart)
     string payment = choosePayment();
     if (payment.empty())
     {
-        cout << "Оформление отменено, корзина сохранена.\n";
+        cout << "Checkout cancelled, the cart is kept.\n";
         return;
     }
 
     for (const auto &[id, count] : cart)
     {
-        findProduct(id)->stock -= count; // списываем со склада
+        findProduct(id)->stock -= count; // deduct from stock
     }
     cart.clear();
 
-    int orderId = createOrder(items, total, delivery, payment); // внутри saveAll()
+    int orderId = createOrder(items, total, delivery, payment); // calls saveAll() inside
     cout << fixed << setprecision(2);
-    cout << "\nЗаказ №" << orderId << " оформлен на сумму " << total << "\n"
-         << "Получение — " << delivery << "\nОплата — " << payment << "\nСпасибо за покупку!\n";
+    cout << "\nOrder #" << orderId << " placed, total " << total << "\n"
+         << "Receiving — " << delivery << "\nPayment — " << payment
+         << "\nThank you for your purchase!\n";
     cout << defaultfloat;
 }
 
 // ==================================================
-// Меню покупателя
+// Customer menu
 // ==================================================
 void userMenu()
 {
     Cart cart;
     while (true)
     {
-        cout << "\n--- Покупатель: " << currentUser->login << " ---\n"
-             << "1. Каталог\n2. Добавить в корзину\n3. Корзина\n"
-             << "4. Убрать товар из корзины\n5. Оформить заказ\n"
-             << "6. Мои заказы и статус\n7. Поиск товара\n0. Выход\n";
-        int choice = readInt("Выбор: ");
+        cout << "\n--- Customer: " << currentUser->login << " ---\n"
+             << "1. Catalog\n2. Add to cart\n3. Cart\n"
+             << "4. Remove item from cart\n5. Check out\n"
+             << "6. My orders and status\n7. Search products\n0. Exit\n";
+        int choice = readInt("Choice: ");
 
         if (choice == 0)
         {
@@ -439,7 +440,7 @@ void userMenu()
         {
             if (cart.empty())
             {
-                cout << "Корзина пуста.\n";
+                cout << "The cart is empty.\n";
             }
             else if (choice == 3)
             {

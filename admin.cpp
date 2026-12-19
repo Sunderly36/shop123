@@ -1,4 +1,4 @@
-// admin.cpp — меню администратора.
+// admin.cpp — administrator menu.
 #include "common.h"
 
 #include <iostream>
@@ -6,28 +6,28 @@
 static void editProduct()
 {
     showProducts();
-    Product *p = findProduct(readInt("ID товара: "));
+    Product *p = findProduct(readInt("Product ID: "));
     if (p == nullptr)
     {
-        cout << "Товар не найден.\n";
+        cout << "Product not found.\n";
         return;
     }
-    p->price = readDouble("Новая цена: ", 0);
-    p->stock = readInt("Новое количество: ", 0);
+    p->price = readDouble("New price: ", 0);
+    p->stock = readInt("New quantity: ", 0);
     saveAll();
-    cout << "Сохранено.\n";
+    cout << "Saved.\n";
 }
 
 static void deleteProduct()
 {
     showProducts();
-    if (removeProduct(readInt("ID товара: ")))
+    if (removeProduct(readInt("Product ID: ")))
     {
-        cout << "Товар удалён.\n";
+        cout << "Product removed.\n";
     }
     else
     {
-        cout << "Товар не найден.\n";
+        cout << "Product not found.\n";
     }
 }
 
@@ -38,12 +38,12 @@ static void changeOrderStatus()
     {
         return;
     }
-    int orderId = readInt("Номер заказа: ");
+    int orderId = readInt("Order number: ");
     showStatuses();
-    int status = readInt("Новый статус: ");
+    int status = readInt("New status: ");
     if (!setOrderStatus(orderId, status))
     {
-        cout << "Неверный номер заказа или статуса.\n";
+        cout << "Invalid order number or status.\n";
     }
 }
 
@@ -51,11 +51,11 @@ void adminMenu()
 {
     while (true)
     {
-        cout << "\n--- Администратор ---\n"
-             << "1. Показать товары\n2. Добавить товар\n"
-             << "3. Изменить цену и количество\n4. Удалить товар\n"
-             << "5. Заказы\n6. Изменить статус заказа\n7. Поиск товара\n0. Выход\n";
-        int choice = readInt("Выбор: ");
+        cout << "\n--- Administrator ---\n"
+             << "1. Show products\n2. Add product\n"
+             << "3. Change price and quantity\n4. Remove product\n"
+             << "5. Orders\n6. Change order status\n7. Search products\n0. Exit\n";
+        int choice = readInt("Choice: ");
 
         if (choice == 0)
         {
@@ -70,12 +70,12 @@ void adminMenu()
             string name;
             while (name.empty())
             {
-                name = clean(readLine("Название: "));
+                name = clean(readLine("Name: "));
             }
-            double price = readDouble("Цена: ", 0);
-            int stock = readInt("Количество на складе: ", 0);
+            double price = readDouble("Price: ", 0);
+            int stock = readInt("Quantity in stock: ", 0);
             addProduct(name, price, stock);
-            cout << "Товар добавлен.\n";
+            cout << "Product added.\n";
         }
         else if (choice == 3)
         {
