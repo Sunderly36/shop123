@@ -104,6 +104,9 @@ void showOrders(const string &owner = ""); // empty owner — all orders (admin)
 
 // ==================================================
 // admin.cpp / user.cpp — role menus
+bool canAddToCart(int stock, int inCart, int count);
+bool cardNumberValid(const string &digits);
+double readPrice(const string &prompt); // price must be > 0
 // ==================================================
 void adminMenu();
 void userMenu();

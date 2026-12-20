@@ -3,6 +3,20 @@
 
 #include <iostream>
 
+// Price must be strictly greater than 0 (BUG-3).
+double readPrice(const string &prompt)
+{
+    while (true)
+    {
+        double price = readDouble(prompt, 0);
+        if (price > 0)
+        {
+            return price;
+        }
+        cout << "Price must be greater than 0.\n";
+    }
+}
+
 static void editProduct()
 {
     showProducts();
@@ -12,7 +26,7 @@ static void editProduct()
         cout << "Product not found.\n";
         return;
     }
-    p->price = readDouble("New price: ", 0);
+    p->price = readPrice("New price: ");
     p->stock = readInt("New quantity: ", 0);
     saveAll();
     cout << "Saved.\n";
@@ -72,7 +86,7 @@ void adminMenu()
             {
                 name = clean(readLine("Name: "));
             }
-            double price = readDouble("Price: ", 0);
+            double price = readPrice("Price: ");
             int stock = readInt("Quantity in stock: ", 0);
             addProduct(name, price, stock);
             cout << "Product added.\n";

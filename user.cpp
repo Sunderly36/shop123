@@ -20,6 +20,13 @@ using Cart = map<int, int>; // product id -> quantity
 // ==================================================
 // Cart
 // ==================================================
+// Can `count` more items be added when `inCart` are already in the cart and `stock` are available?
+// Written as a subtraction so that a huge count cannot overflow int (BUG-1).
+bool canAddToCart(int stock, int inCart, int count)
+{
+    return count > 0 && inCart >= 0 && stock >= inCart && count <= stock - inCart;
+}
+
 static void addToCart(Cart &cart)
 {
     showProducts();
@@ -30,7 +37,7 @@ static void addToCart(Cart &cart)
         return;
     }
     int count = readInt("Quantity: ");
-    if (count <= 0 || cart[p->id] + count > p->stock)
+    if (!canAddToCart(p->stock, cart[p->id], count))
     {
         cout << "Invalid quantity or not enough in stock.\n";
         if (cart[p->id] == 0)
@@ -137,7 +144,7 @@ static string chooseDelivery()
 // Bank card and payment
 // ==================================================
 // Card number check using the Luhn algorithm.
-static bool luhnValid(const string &digits)
+static bool luhnChecksum(const string &digits)
 {
     int sum = 0;
     bool dbl = false;
@@ -156,6 +163,28 @@ static bool luhnValid(const string &digits)
         dbl = !dbl;
     }
     return sum % 10 == 0;
+}
+
+// Card number: 13-19 digits, not all the same digit (e.g. 0000 0000 0000 0000), Luhn checksum
+// (BUG-2).
+bool cardNumberValid(const string &digits)
+{
+    if (digits.size() < 13 || digits.size() > 19)
+    {
+        return false;
+    }
+    for (char c : digits)
+    {
+        if (c < '0' || c > '9')
+        {
+            return false;
+        }
+    }
+    if (digits.find_first_not_of(digits[0]) == string::npos)
+    {
+        return false;
+    }
+    return luhnChecksum(digits);
 }
 
 // Format MM/YY, not expired.
@@ -227,7 +256,7 @@ static bool addCardForm()
                 digits += c;
             }
         }
-        if (allDigits(digits) && digits.size() >= 13 && digits.size() <= 19 && luhnValid(digits))
+        if (cardNumberValid(digits))
         {
             number = digits;
             break;
